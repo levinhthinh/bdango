@@ -17,11 +17,11 @@ class Project(models.Model):
 
   name= models.CharField(max_length=100)
   description= models.CharField(max_length=200)
-  department= models.ForeignKey("Department", on_delete=models.CASCADE, related_name="projects")
-  project_manager= models.ForeignKey("user.User", blank=True, default=None, related_name="manage_projects")
+  department= models.ForeignKey("Department", on_delete=models.CASCADE, related_name="project")
+  project_manager= models.ForeignKey("user.User", blank=True, null=True, default=None, related_name="manage_projects") #change name
   start_time= models.DateTimeField(auto_now=False, auto_now_add=True)
   expect_finished_time= models.DateTimeField(auto_now=False, auto_now_add=False)
-  end_time= models.DateTimeField(auto_now=False, auto_now_add=False)
+  end_time= models.DateTimeField(auto_now=False, auto_now_add=False, blank= True)
   is_finished= models.BooleanField(default=False)
 
 
@@ -29,16 +29,26 @@ class Task(models.Model):
   class Permission(models.TextChoices):
     EDITOR= "ED", "Editor"
     VIEWER= "VW", "Viewer"
-  
+  class Type(models.Choices):
+    MEETING= "MEETING", "Meeting"
+    NORMAL_TASK = "NORMAL_TASK", "Normal task"
+    PERSONAL= "PERSONAL", "Personal task" #dung exclude de loc data
+    # DAILY_TASK= "MEETING", "Meeting"
+    # TEAM_BUILDING= "MEETING", "Meeting"
+
   name= models.CharField(max_length=50)
+  type= models.CharField(choices= Type.choices, max_length=50, default= Type.NORMAL_TASK)
   description= models.CharField(max_length=100)
-  project= models.ForeignKey("Project", on_delete=models.CASCADE, related_name="tasks")
-  assigned= models.ManyToManyField("user.User", related_name="tasks")
+  project= models.ForeignKey("Project", on_delete=models.CASCADE, related_name="task", blank= True, null= True)
+  assigned= models.ManyToManyField("user.User", related_name="task", blank=True, null= True)
   created_at= models.DateTimeField(auto_now=False, auto_now_add=True)
-  finished_time= models.DateTimeField(auto_now=False, auto_now_add=False)
+  finished_time= models.DateTimeField(auto_now=False, auto_now_add=False, blank=True, null= True)
   expected_start_time= models.DateTimeField(auto_now=False, auto_now_add=True)
   expected_end_time= models.DateTimeField(auto_now=False, auto_now_add=True)
-  is_finished= models.BooleanField(default=False) #redundance
+  is_finished= models.BooleanField(default=False)
+
+  #include validate data in serialize or forms.py for type of work
+
 
 class Tag(models.Model):
   class Type(models.TextChoices):
@@ -47,8 +57,8 @@ class Tag(models.Model):
     WORKING= "WORKING", "Working"
     OVERDUE= "OVERDUE", "Overdue"
 
-  type= models.CharField(max_length=50 ,choices=Type.choices)
-  task= models.ManyToManyField(Task)
+  type= models.CharField(max_length=50 ,choices=Type.choices, blank=True, null= True)
+  task= models.ManyToManyField(Task, related_name='tag')
 
 ##########################################################################
 # Intermediate tables để kiểm soát roles dễ dàng hơn
