@@ -18,6 +18,7 @@ class User(AbstractUser):
   last_name    = None
 
   def get_all_roles(self):
+    #Su dung property cho intermediate table => filter de hon
     department_roles= DepartmentUser.objects.filter(user=self)
     project_role= ProjectUser.objects.filter(user=self)
     task_role= TaskUser.objects.filter(user=self)
